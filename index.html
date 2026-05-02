@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobTrack — Job Search Command Center</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#faf9f7;--bg2:#f2f0eb;--bg3:#e8e5df;
+  --card:#ffffff;--border:#e0ddd7;--border2:#c8c4bc;
+  --text:#1a1916;--text2:#6b6860;--text3:#9b9890;
+  --accent:#2d4a3e;--accent2:#3d6b5a;--accent-light:#e8f0ed;
+  --amber:#8b6914;--amber-light:#fef3d0;
+  --blue:#1a4a7a;--blue-light:#e8f0fc;
+  --red:#8b1a1a;--red-light:#fde8e8;
+  --purple:#4a2d7a;--purple-light:#f0ebfe;
+  --green:#1a6b2d;--green-light:#e8f5ec;
+  --radius:10px;--radius-lg:14px;--shadow:0 1px 3px rgba(0,0,0,.06);
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#141412;--bg2:#1e1d1b;--bg3:#252420;
+    --card:#1e1d1b;--border:#2e2d2a;--border2:#3e3d3a;
+    --text:#f0ede8;--text2:#9b9890;--text3:#6b6860;
+    --accent:#4a8a6e;--accent2:#5aaa8a;--accent-light:#1a2e28;
+    --amber:#d4a030;--amber-light:#2a2010;
+    --blue:#4a80c8;--blue-light:#10182a;
+    --red:#c85050;--red-light:#2a1010;
+    --purple:#8a60c8;--purple-light:#1e1430;
+    --green:#4a9a60;--green-light:#102018;
+  }
+}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:220px;min-width:220px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column}
+.sidebar-logo{padding:20px 18px 14px;font-weight:600;font-size:16px;color:var(--text);letter-spacing:-.3px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.sidebar-logo-icon{width:28px;height:28px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+.sidebar-section{padding:14px 14px 4px;font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.8px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 12px;margin:1px 6px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--text2);transition:all .15s;user-select:none}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--accent-light);color:var(--accent);font-weight:500}
+.nav-icon{width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.sidebar-footer{margin-top:auto;padding:14px;border-top:1px solid var(--border)}
+.goal-mini{background:var(--accent-light);border-radius:10px;padding:12px;color:var(--accent)}
+.goal-mini-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px;opacity:.7}
+.goal-mini-val{font-size:24px;font-weight:700;letter-spacing:-1px;margin-bottom:4px}
+.goal-bar-track{background:rgba(0,0,0,.1);border-radius:4px;height:4px;overflow:hidden}
+.goal-bar-fill{background:var(--accent);border-radius:4px;height:100%;transition:width .6s ease}
+.goal-mini-sub{font-size:11px;margin-top:6px;opacity:.65}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column;min-width:0}
+.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;gap:12px}
+.page-title{font-size:17px;font-weight:600;color:var(--text);white-space:nowrap}
+.topbar-right{display:flex;gap:8px;align-items:center}
+.topbar-search{padding:7px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-size:13px;font-family:inherit;outline:none;width:200px;transition:border .15s}
+.topbar-search:focus{border-color:var(--accent);width:240px}
+.content{padding:24px;flex:1}
+.page{display:none}.page.active{display:block}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;border:1px solid var(--border2);background:var(--card);color:var(--text2);font-size:13px;cursor:pointer;transition:all .15s;font-family:inherit;white-space:nowrap}
+.btn:hover{background:var(--bg2);color:var(--text);border-color:var(--text3)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-primary:hover{opacity:.9;color:#fff}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-danger{background:var(--red-light);color:var(--red);border-color:transparent}
+.btn-danger:hover{opacity:.85}
+
+/* CARDS & LAYOUT */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow)}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:24px}
+.stat-card{background:var(--bg2);border-radius:var(--radius);padding:14px 16px;border:1px solid var(--border)}
+.stat-label{font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.stat-val{font-size:28px;font-weight:700;color:var(--text);letter-spacing:-1px;line-height:1}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:4px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.section-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:14px}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap;line-height:1.4}
+.badge-applied{background:var(--blue-light);color:var(--blue)}
+.badge-interviewing{background:var(--amber-light);color:var(--amber)}
+.badge-rejected{background:var(--red-light);color:var(--red)}
+.badge-offer{background:var(--green-light);color:var(--green)}
+.badge-high{background:var(--red-light);color:var(--red)}
+.badge-medium{background:var(--amber-light);color:var(--amber)}
+.badge-low{background:var(--accent-light);color:var(--accent)}
+.badge-positive{background:var(--green-light);color:var(--green)}
+.badge-negative{background:var(--red-light);color:var(--red)}
+.badge-no-response{background:var(--bg3);color:var(--text3);border:1px solid var(--border)}
+.badge-tracking{background:var(--purple-light);color:var(--purple)}
+.badge-gray{background:var(--bg3);color:var(--text3)}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;border-radius:var(--radius-lg);border:1px solid var(--border);background:var(--card)}
+.table{width:100%;border-collapse:collapse;min-width:500px}
+.table th{padding:10px 16px;text-align:left;font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);white-space:nowrap;background:var(--bg2)}
+.table td{padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px;color:var(--text);vertical-align:middle}
+.table tbody tr:last-child td{border-bottom:none}
+.table tbody tr:hover td{background:var(--bg2);cursor:pointer}
+
+/* KANBAN */
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:start}
+.kanban-col{background:var(--bg2);border-radius:var(--radius-lg);padding:12px;min-height:200px}
+.kanban-col-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.kanban-col-title{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px}
+.kanban-count{background:var(--bg3);border-radius:20px;padding:2px 8px;font-size:11px;color:var(--text3);font-weight:500}
+.kanban-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin-bottom:8px;cursor:pointer;transition:all .15s}
+.kanban-card:hover{border-color:var(--border2);transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.07)}
+.kanban-card:last-child{margin-bottom:0}
+.kanban-company{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px}
+.kanban-role{font-size:12px;color:var(--text2);margin-bottom:8px}
+.kanban-meta{display:flex;align-items:center;justify-content:space-between}
+.kanban-date{font-size:11px;color:var(--text3)}
+
+/* FILTER BAR */
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.filter-chip{padding:5px 13px;border-radius:20px;border:1px solid var(--border);background:var(--card);font-size:12px;color:var(--text2);cursor:pointer;transition:all .15s;font-family:inherit}
+.filter-chip:hover{border-color:var(--border2);color:var(--text)}
+.filter-chip.active{background:var(--accent-light);border-color:var(--accent);color:var(--accent);font-weight:500}
+
+/* VIEW TOGGLE */
+.view-toggle{display:flex;gap:3px;background:var(--bg2);border-radius:8px;padding:3px;border:1px solid var(--border)}
+.view-btn{padding:5px 12px;border-radius:6px;font-size:12px;cursor:pointer;color:var(--text2);border:none;background:none;font-family:inherit;transition:all .15s;font-weight:400}
+.view-btn.active{background:var(--card);color:var(--text);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+
+/* MODALS */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:200;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--card);border-radius:16px;padding:24px;width:100%;max-width:520px;border:1px solid var(--border);box-shadow:0 16px 48px rgba(0,0,0,.15);max-height:90vh;overflow-y:auto;animation:modalIn .2s ease}
+@keyframes modalIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:20px;color:var(--text)}
+.modal-close{position:absolute;top:16px;right:16px;width:28px;height:28px;border-radius:50%;background:var(--bg2);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);font-size:16px;font-family:inherit;line-height:1}
+.modal-close:hover{background:var(--bg3);color:var(--text)}
+
+/* FORMS */
+.form-group{margin-bottom:14px;position:relative}
+.form-label{font-size:12px;font-weight:500;color:var(--text2);margin-bottom:5px;display:block}
+.form-input,.form-select,.form-textarea{width:100%;padding:9px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;font-size:13px;color:var(--text);font-family:inherit;outline:none;transition:border .15s;appearance:none}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent);background:var(--card)}
+.form-textarea{resize:vertical;min-height:80px;line-height:1.5}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+
+/* GOAL SECTION */
+.goal-section{background:var(--accent-light);border:1px solid rgba(45,74,62,.15);border-radius:var(--radius-lg);padding:20px 24px;margin-bottom:24px}
+.goal-headline{font-size:15px;font-weight:600;color:var(--accent);margin-bottom:3px}
+.goal-sub{font-size:12px;color:var(--accent2);margin-bottom:18px;opacity:.85}
+.goal-stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.goal-stat{text-align:center;background:rgba(255,255,255,.4);border-radius:8px;padding:10px 8px}
+.goal-stat-val{font-size:22px;font-weight:700;color:var(--accent);letter-spacing:-1px}
+.goal-stat-label{font-size:10px;color:var(--accent2);text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
+.progress-bar{background:rgba(0,0,0,.08);border-radius:6px;height:6px;overflow:hidden}
+.progress-fill{height:100%;border-radius:6px;background:var(--accent);transition:width .6s ease}
+.weekly-label{font-size:11px;color:var(--accent2);margin-bottom:6px;display:flex;justify-content:space-between}
+
+/* SUGGESTION BANNER */
+.suggestion{background:var(--amber-light);border:1px solid rgba(139,105,20,.2);border-radius:10px;padding:12px 16px;display:flex;align-items:flex-start;gap:10px;margin-bottom:20px;font-size:13px;color:var(--amber)}
+.suggestion-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+
+/* RESUME GRID */
+.resume-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.resume-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;transition:all .15s;position:relative}
+.resume-card:hover{border-color:var(--accent);box-shadow:0 2px 12px rgba(45,74,62,.1)}
+.resume-file-icon{width:36px;height:44px;background:var(--red-light);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:var(--red);margin-bottom:12px;letter-spacing:.5px;flex-direction:column;gap:1px}
+.resume-name{font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px;line-height:1.3}
+.resume-type{font-size:12px;color:var(--text2);margin-bottom:6px}
+.resume-date{font-size:11px;color:var(--text3);margin-top:8px}
+.tag{display:inline-flex;padding:2px 8px;background:var(--bg2);border:1px solid var(--border);border-radius:20px;font-size:11px;color:var(--text2);margin:2px 2px 0 0}
+
+/* DROP ZONE */
+.drop-zone{border:2px dashed var(--border2);border-radius:var(--radius-lg);padding:36px 24px;text-align:center;color:var(--text3);cursor:pointer;transition:all .2s;margin-bottom:20px}
+.drop-zone:hover,.drop-zone.drag-over{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
+.drop-zone-icon{font-size:28px;margin-bottom:8px}
+.drop-zone-title{font-size:14px;font-weight:500;margin-bottom:4px}
+.drop-zone-sub{font-size:12px}
+
+/* METRICS ROW */
+.metric-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.metric-card{background:var(--bg2);border-radius:var(--radius);padding:16px;text-align:center;border:1px solid var(--border)}
+.metric-val{font-size:26px;font-weight:700;color:var(--text);letter-spacing:-1px}
+.metric-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-top:4px;font-weight:500}
+
+/* CHARTS */
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:16px}
+.chart-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:16px}
+.bar-row{display:flex;align-items:flex-end;gap:8px;height:120px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}
+.bar-col-inner{width:100%;display:flex;flex-direction:column;justify-content:flex-end;flex:1}
+.bar-block{width:100%;border-radius:4px 4px 0 0;background:var(--accent);min-height:2px;transition:height .5s ease}
+.bar-col-label{font-size:10px;color:var(--text3);text-align:center;white-space:nowrap}
+.bar-col-val{font-size:10px;color:var(--text2);font-weight:500}
+.dist-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:12px}
+.dist-label{width:90px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dist-bar-wrap{flex:1}
+.dist-bar{height:8px;border-radius:4px;transition:width .5s ease}
+.dist-count{width:36px;text-align:right;color:var(--text3);font-size:11px}
+
+/* EMPTY STATES */
+.empty{text-align:center;padding:48px 24px;color:var(--text3)}
+.empty-icon{font-size:36px;margin-bottom:12px;opacity:.5}
+.empty-text{font-size:14px;margin-bottom:4px;font-weight:500}
+.empty-sub{font-size:12px;margin-top:4px}
+
+/* LINKS */
+a.table-link{color:var(--accent);text-decoration:none;font-size:12px}
+a.table-link:hover{text-decoration:underline}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--text);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:13px;z-index:999;opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .sidebar{display:none}
+  .two-col{grid-template-columns:1fr}
+  .kanban{grid-template-columns:1fr 1fr}
+  .goal-stats-grid{grid-template-columns:repeat(2,1fr)}
+  .form-row{grid-template-columns:1fr}
+  .metric-row{grid-template-columns:1fr 1fr}
+}
+@media(max-width:480px){
+  .kanban{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-icon">◈</div>
+    JobTrack
+  </div>
+  <div style="padding:4px 4px 0;flex:1">
+    <div class="sidebar-section">Main</div>
+    <div class="nav-item active" onclick="navigate('dashboard',this)">
+      <span class="nav-icon">⊞</span>Dashboard
+    </div>
+    <div class="nav-item" onclick="navigate('applications',this)">
+      <span class="nav-icon">◎</span>Applications
+    </div>
+    <div class="nav-item" onclick="navigate('resumes',this)">
+      <span class="nav-icon">▣</span>Resumes
+    </div>
+    <div class="sidebar-section">Network</div>
+    <div class="nav-item" onclick="navigate('companies',this)">
+      <span class="nav-icon">◫</span>Companies
+    </div>
+    <div class="nav-item" onclick="navigate('outreach',this)">
+      <span class="nav-icon">◈</span>Outreach
+    </div>
+    <div class="sidebar-section">Insights</div>
+    <div class="nav-item" onclick="navigate('analytics',this)">
+      <span class="nav-icon">◬</span>Analytics
+    </div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="goal-mini">
+      <div class="goal-mini-label">Weekly Goal</div>
+      <div class="goal-mini-val" id="mini-val">0/10</div>
+      <div class="goal-bar-track"><div class="goal-bar-fill" id="mini-bar" style="width:0%"></div></div>
+      <div class="goal-mini-sub">applications this week</div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="page-title" id="page-title">Dashboard</div>
+    <div class="topbar-right">
+      <input class="topbar-search" type="search" placeholder="Search..." id="global-search" oninput="handleSearch(this.value)">
+      <button class="btn" onclick="exportCSV()" title="Export applications to CSV">↓ Export</button>
+      <button class="btn btn-primary" onclick="openJobModal()">+ Add Job</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="page active" id="page-dashboard">
+      <div class="suggestion" id="suggestion" style="display:none">
+        <span class="suggestion-icon">⚡</span>
+        <span id="suggestion-text"></span>
+      </div>
+
+      <div class="goal-section">
+        <div class="goal-headline">Secure a Data / Product Analyst role at a high-growth company</div>
+        <div class="goal-sub">Target: within 3 months · Focus: Fintech, SaaS, MAANG · Location: Hyderabad + Remote</div>
+        <div class="goal-stats-grid">
+          <div class="goal-stat"><div class="goal-stat-val" id="gs-apps">0</div><div class="goal-stat-label">Total Apps</div></div>
+          <div class="goal-stat"><div class="goal-stat-val" id="gs-interviews">0</div><div class="goal-stat-label">Interviews</div></div>
+          <div class="goal-stat"><div class="goal-stat-val" id="gs-conv">0%</div><div class="goal-stat-label">Conv. Rate</div></div>
+          <div class="goal-stat"><div class="goal-stat-val" id="gs-outreach">0</div><div class="goal-stat-label">Outreach</div></div>
+        </div>
+        <div class="weekly-label">
+          <span>Weekly target (10 apps)</span>
+          <span id="weekly-pct">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="weekly-fill" style="width:0%"></div></div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Applied</div><div class="stat-val" id="d-applied">0</div><div class="stat-sub">waiting for response</div></div>
+        <div class="stat-card"><div class="stat-label">Interviewing</div><div class="stat-val" id="d-interviewing">0</div><div class="stat-sub">active processes</div></div>
+        <div class="stat-card"><div class="stat-label">Offers</div><div class="stat-val" id="d-offers">0</div><div class="stat-sub">received</div></div>
+        <div class="stat-card"><div class="stat-label">Response Rate</div><div class="stat-val" id="d-rate">0%</div><div class="stat-sub">app → interview</div></div>
+        <div class="stat-card"><div class="stat-label">Resumes</div><div class="stat-val" id="d-resumes">0</div><div class="stat-sub">versions saved</div></div>
+        <div class="stat-card"><div class="stat-label">Network</div><div class="stat-val" id="d-network">0</div><div class="stat-sub">people contacted</div></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card" style="padding:18px">
+          <div class="section-title">Recent Applications</div>
+          <div id="d-recent"></div>
+        </div>
+        <div class="card" style="padding:18px">
+          <div class="section-title">Target Companies</div>
+          <div id="d-companies"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== APPLICATIONS ===== -->
+    <div class="page" id="page-applications">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px;flex-wrap:wrap">
+        <div class="filter-bar" style="margin:0">
+          <button class="filter-chip active" onclick="filterApps('all',this)">All</button>
+          <button class="filter-chip" onclick="filterApps('Applied',this)">Applied</button>
+          <button class="filter-chip" onclick="filterApps('Interviewing',this)">Interviewing</button>
+          <button class="filter-chip" onclick="filterApps('Rejected',this)">Rejected</button>
+          <button class="filter-chip" onclick="filterApps('Offer',this)">Offer</button>
+        </div>
+        <div class="view-toggle">
+          <button class="view-btn active" onclick="setView('table',this)">Table</button>
+          <button class="view-btn" onclick="setView('kanban',this)">Kanban</button>
+        </div>
+      </div>
+
+      <div id="view-table">
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Company</th><th>Role</th><th>Status</th><th>Resume</th><th>Date</th><th>Source</th><th>Notes</th><th></th></tr></thead>
+            <tbody id="apps-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="view-kanban" style="display:none">
+        <div class="kanban" id="kanban-board"></div>
+      </div>
+
+      <div style="margin-top:12px;text-align:right;font-size:12px;color:var(--text3)" id="app-count-label"></div>
+    </div>
+
+    <!-- ===== RESUMES ===== -->
+    <div class="page" id="page-resumes">
+      <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()"
+        ondragover="event.preventDefault();this.classList.add('drag-over')"
+        ondragleave="this.classList.remove('drag-over')"
+        ondrop="handleDrop(event)">
+        <div class="drop-zone-icon">↑</div>
+        <div class="drop-zone-title">Drop your resume here or click to upload</div>
+        <div class="drop-zone-sub">PDF or DOC — we'll pre-fill the name for you</div>
+        <input type="file" id="file-input" style="display:none" accept=".pdf,.doc,.docx" onchange="handleFileSelect(this)">
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div class="section-title" style="margin:0">Saved Resumes <span style="font-size:12px;font-weight:400;color:var(--text3)" id="resume-count"></span></div>
+        <button class="btn btn-primary" onclick="openResumeModal()">+ New Resume</button>
+      </div>
+      <div class="resume-grid" id="resume-grid"></div>
+    </div>
+
+    <!-- ===== COMPANIES ===== -->
+    <div class="page" id="page-companies">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+        <div class="filter-bar" style="margin:0">
+          <button class="filter-chip active" onclick="filterCompanies('all',this)">All</button>
+          <button class="filter-chip" onclick="filterCompanies('High',this)">High Priority</button>
+          <button class="filter-chip" onclick="filterCompanies('Medium',this)">Medium</button>
+          <button class="filter-chip" onclick="filterCompanies('Low',this)">Low</button>
+        </div>
+        <button class="btn btn-primary" onclick="openCompanyModal()">+ Add Company</button>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Company</th><th>Industry</th><th>Priority</th><th>Status</th><th>Career Page</th><th>Notes</th><th></th></tr></thead>
+          <tbody id="companies-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== OUTREACH ===== -->
+    <div class="page" id="page-outreach">
+      <div class="metric-row">
+        <div class="metric-card"><div class="metric-val" id="o-total">0</div><div class="metric-label">Total Contacted</div></div>
+        <div class="metric-card"><div class="metric-val" id="o-response">0%</div><div class="metric-label">Response Rate</div></div>
+        <div class="metric-card"><div class="metric-val" id="o-positive">0%</div><div class="metric-label">Positive Rate</div></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+        <div class="filter-bar" style="margin:0">
+          <button class="filter-chip active" onclick="filterOutreach('all',this)">All</button>
+          <button class="filter-chip" onclick="filterOutreach('No Response',this)">No Response</button>
+          <button class="filter-chip" onclick="filterOutreach('Positive',this)">Positive</button>
+          <button class="filter-chip" onclick="filterOutreach('Negative',this)">Negative</button>
+        </div>
+        <button class="btn btn-primary" onclick="openOutreachModal()">+ Add Outreach</button>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Person</th><th>Company</th><th>Their Role</th><th>Date</th><th>Status</th><th>Notes</th><th></th></tr></thead>
+          <tbody id="outreach-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== ANALYTICS ===== -->
+    <div class="page" id="page-analytics">
+      <div class="two-col" style="margin-bottom:16px">
+        <div class="chart-card">
+          <div class="chart-title">Applications this week</div>
+          <div class="bar-row" id="chart-weekly"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Outreach breakdown</div>
+          <div class="bar-row" id="chart-outreach"></div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="chart-card">
+          <div class="chart-title">Status distribution</div>
+          <div id="chart-status"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Resume effectiveness (interviews per resume)</div>
+          <div id="chart-resumes"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ===== MODALS ===== -->
+
+<!-- JOB MODAL -->
+<div class="modal-overlay" id="modal-job">
+  <div class="modal" style="position:relative">
+    <button class="modal-close" onclick="closeModal('modal-job')">×</button>
+    <div class="modal-title" id="job-modal-title">Add Job Application</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Company Name *</label><input class="form-input" id="j-company" placeholder="e.g. Stripe"></div>
+      <div class="form-group"><label class="form-label">Role Title *</label><input class="form-input" id="j-role" placeholder="e.g. Data Analyst"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Job Link</label><input class="form-input" id="j-link" placeholder="https://..."></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Resume Used</label>
+        <select class="form-select" id="j-resume"><option value="">— Select resume —</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Status</label>
+        <select class="form-select" id="j-status">
+          <option>Applied</option><option>Interviewing</option><option>Rejected</option><option>Offer</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Application Date</label><input class="form-input" type="date" id="j-date"></div>
+      <div class="form-group"><label class="form-label">Source</label><input class="form-input" id="j-source" placeholder="LinkedIn, Referral, Job board..."></div>
+    </div>
+    <div class="form-group"><label class="form-label">Notes</label>
+      <textarea class="form-textarea" id="j-notes" placeholder="Interview rounds, recruiter name, follow-up date, salary range..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="j-delete-btn" onclick="deleteJob()" style="display:none;margin-right:auto">Delete</button>
+      <button class="btn" onclick="closeModal('modal-job')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveJob()">Save Application</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESUME MODAL -->
+<div class="modal-overlay" id="modal-resume">
+  <div class="modal" style="position:relative">
+    <button class="modal-close" onclick="closeModal('modal-resume')">×</button>
+    <div class="modal-title">Add Resume</div>
+    <div class="form-group"><label class="form-label">Resume Name *</label><input class="form-input" id="r-name" placeholder="e.g. Data Analyst – SQL Focus"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Role Type</label>
+        <select class="form-select" id="r-type">
+          <option>Data Analyst</option><option>Product Analyst</option><option>Business Analyst</option>
+          <option>Data Scientist</option><option>Strategy</option><option>Growth</option><option>Other</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Version</label><input class="form-input" id="r-version" placeholder="v1, SQL-focus, Fintech..."></div>
+    </div>
+    <div class="form-group"><label class="form-label">Tags (comma-separated)</label><input class="form-input" id="r-tags" placeholder="SQL, Python, Tableau, Fintech"></div>
+    <div class="form-group"><label class="form-label">Version Notes</label>
+      <textarea class="form-textarea" id="r-notes" placeholder="What's different about this version? What roles is it targeted at?"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-resume')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveResume()">Save Resume</button>
+    </div>
+  </div>
+</div>
+
+<!-- COMPANY MODAL -->
+<div class="modal-overlay" id="modal-company">
+  <div class="modal" style="position:relative">
+    <button class="modal-close" onclick="closeModal('modal-company')">×</button>
+    <div class="modal-title">Add Company</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Company Name *</label><input class="form-input" id="c-name" placeholder="e.g. Razorpay"></div>
+      <div class="form-group"><label class="form-label">Industry</label><input class="form-input" id="c-industry" placeholder="Fintech, SaaS, MAANG, eComm..."></div>
+    </div>
+    <div class="form-group"><label class="form-label">Career Page URL</label><input class="form-input" id="c-link" placeholder="https://company.com/careers"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Priority</label>
+        <select class="form-select" id="c-priority"><option>High</option><option>Medium</option><option>Low</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Status</label>
+        <select class="form-select" id="c-status"><option>Tracking</option><option>Applied</option><option>Not Applied</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">Notes</label>
+      <textarea class="form-textarea" id="c-notes" placeholder="Why this company? Any contacts there? Funding stage?"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="c-delete-btn" onclick="deleteCompany()" style="display:none;margin-right:auto">Delete</button>
+      <button class="btn" onclick="closeModal('modal-company')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCompany()">Save Company</button>
+    </div>
+  </div>
+</div>
+
+<!-- OUTREACH MODAL -->
+<div class="modal-overlay" id="modal-outreach">
+  <div class="modal" style="position:relative">
+    <button class="modal-close" onclick="closeModal('modal-outreach')">×</button>
+    <div class="modal-title">Add Outreach</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Person Name *</label><input class="form-input" id="o-name" placeholder="e.g. Priya Sharma"></div>
+      <div class="form-group"><label class="form-label">Company</label><input class="form-input" id="o-company" placeholder="e.g. Stripe"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Their Role</label><input class="form-input" id="o-role" placeholder="e.g. Senior Data Analyst"></div>
+      <div class="form-group"><label class="form-label">Date Contacted</label><input class="form-input" type="date" id="o-date"></div>
+    </div>
+    <div class="form-group"><label class="form-label">LinkedIn Profile URL</label><input class="form-input" id="o-link" placeholder="https://linkedin.com/in/..."></div>
+    <div class="form-group"><label class="form-label">Response Status</label>
+      <select class="form-select" id="o-status"><option>No Response</option><option>Positive</option><option>Negative</option></select>
+    </div>
+    <div class="form-group"><label class="form-label">Notes</label>
+      <textarea class="form-textarea" id="o-notes" placeholder="What you discussed, referral status, follow-up plan..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="o-delete-btn" onclick="deleteOutreach()" style="display:none;margin-right:auto">Delete</button>
+      <button class="btn" onclick="closeModal('modal-outreach')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveOutreach()">Save Outreach</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let S = { jobs: [], resumes: [], companies: [], outreach: [] };
+let editIdx = { job: -1, company: -1, outreach: -1 };
+let appFilter = 'all', companyFilter = 'all', outreachFilter = 'all', currentView = 'table';
+const WEEKLY_TARGET = 10;
+const STORAGE_KEY = 'jobtrack_v3';
+
+function load() {
+  try {
+    const d = localStorage.getItem(STORAGE_KEY);
+    if (d) S = JSON.parse(d);
+    else seed();
+  } catch(e) { seed(); }
+}
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch(e) {}
+}
+function seed() {
+  S.resumes = [
+    { name:'Data Analyst – SQL Focus', type:'Data Analyst', version:'v2', tags:['SQL','Python','Tableau'], notes:'Heavy SQL & dashboard focus. Best for analytics-heavy roles.', date:'2025-01-10' },
+    { name:'Product Analyst – Metrics', type:'Product Analyst', version:'v1', tags:['A/B Testing','Growth','Metrics'], notes:'Tailored for PM-adjacent and product analytics roles.', date:'2025-01-18' }
+  ];
+  S.jobs = [
+    { company:'Stripe', role:'Data Analyst', link:'', resume:'Data Analyst – SQL Focus', status:'Interviewing', date:'2025-04-20', source:'LinkedIn', notes:'2nd round scheduled — prepare SQL case study' },
+    { company:'Razorpay', role:'Product Analyst', link:'', resume:'Product Analyst – Metrics', status:'Applied', date:'2025-04-25', source:'Referral', notes:'Referred by Rohan Mehta — strong pipeline' },
+    { company:'PhonePe', role:'Business Analyst', link:'', resume:'Data Analyst – SQL Focus', status:'Applied', date:'2025-04-28', source:'Company Site', notes:'' },
+    { company:'Google', role:'Data Analyst', link:'', resume:'Data Analyst – SQL Focus', status:'Rejected', date:'2025-04-10', source:'LinkedIn', notes:'Failed OA — revisit DSA prep' },
+    { company:'Swiggy', role:'Strategy Analyst', link:'', resume:'Product Analyst – Metrics', status:'Applied', date:'2025-04-30', source:'LinkedIn', notes:'Follow up needed' }
+  ];
+  S.companies = [
+    { name:'Stripe', industry:'Fintech', link:'https://stripe.com/jobs', priority:'High', status:'Applied', notes:'Dream company' },
+    { name:'Razorpay', industry:'Fintech', link:'https://razorpay.com/jobs', priority:'High', status:'Applied', notes:'' },
+    { name:'Zepto', industry:'Quick Commerce', link:'https://zepto.com/careers', priority:'Medium', status:'Tracking', notes:'Hypergrowth stage — analyst openings frequent' },
+    { name:'CRED', industry:'Fintech', link:'https://careers.cred.club', priority:'Medium', status:'Tracking', notes:'' },
+    { name:'Google', industry:'MAANG', link:'https://careers.google.com', priority:'High', status:'Applied', notes:'' }
+  ];
+  S.outreach = [
+    { name:'Rohan Mehta', company:'Razorpay', role:'Senior Analyst', link:'', date:'2025-04-22', status:'Positive', notes:'Referred me internally — stay in touch' },
+    { name:'Priya Sharma', company:'Stripe', role:'Data Lead', link:'', date:'2025-04-24', status:'No Response', notes:'Follow up after 7 days' },
+    { name:'Arjun Nair', company:'CRED', role:'Product Analyst', link:'', date:'2025-04-26', status:'No Response', notes:'Follow up on May 3' }
+  ];
+  save();
+}
+
+// ─── NAVIGATION ──────────────────────────────────────────────────────────────
+const pageTitles = { dashboard:'Dashboard', applications:'Applications', resumes:'Resumes', companies:'Companies', outreach:'Outreach', analytics:'Analytics' };
+function navigate(page, el) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.getElementById('page-title').textContent = pageTitles[page];
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'applications') renderApps();
+  if (page === 'resumes') renderResumes();
+  if (page === 'companies') renderCompanies();
+  if (page === 'outreach') renderOutreach();
+  if (page === 'analytics') renderAnalytics();
+}
+
+// ─── UTILITIES ───────────────────────────────────────────────────────────────
+function badge(status) {
+  const map = { Applied:'applied', Interviewing:'interviewing', Rejected:'rejected', Offer:'offer',
+    High:'high', Medium:'medium', Low:'low', Positive:'positive', Negative:'negative',
+    'No Response':'no-response', Tracking:'tracking', 'Not Applied':'gray' };
+  return `<span class="badge badge-${map[status]||'gray'}">${status}</span>`;
+}
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+function thisWeekApps() {
+  const now = new Date(), mon = new Date(now);
+  mon.setDate(now.getDate() - ((now.getDay()+6)%7)); mon.setHours(0,0,0,0);
+  return S.jobs.filter(j => { const d = new Date(j.date); return d >= mon && d <= now; }).length;
+}
+function updateMini() {
+  const w = thisWeekApps();
+  document.getElementById('mini-val').textContent = w + '/10';
+  document.getElementById('mini-bar').style.width = Math.min(100, Math.round(w / WEEKLY_TARGET * 100)) + '%';
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('open'); }));
+
+// ─── DASHBOARD ───────────────────────────────────────────────────────────────
+function renderDashboard() {
+  const total = S.jobs.length;
+  const interviews = S.jobs.filter(j => j.status === 'Interviewing').length;
+  const offers = S.jobs.filter(j => j.status === 'Offer').length;
+  const rate = total ? Math.round((interviews + offers) / total * 100) : 0;
+  const week = thisWeekApps();
+  const wpct = Math.min(100, Math.round(week / WEEKLY_TARGET * 100));
+  el('gs-apps').textContent = total;
+  el('gs-interviews').textContent = interviews;
+  el('gs-conv').textContent = rate + '%';
+  el('gs-outreach').textContent = S.outreach.length;
+  el('d-applied').textContent = S.jobs.filter(j => j.status === 'Applied').length;
+  el('d-interviewing').textContent = interviews;
+  el('d-offers').textContent = offers;
+  el('d-rate').textContent = rate + '%';
+  el('d-resumes').textContent = S.resumes.length;
+  el('d-network').textContent = S.outreach.length;
+  el('weekly-fill').style.width = wpct + '%';
+  el('weekly-pct').textContent = wpct + '%';
+  const ra = el('d-recent');
+  ra.innerHTML = S.jobs.length === 0
+    ? empty('◎','No applications yet','Hit "+ Add Job" to get started')
+    : S.jobs.slice(0,5).map(j => `<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)"><div><div style="font-size:13px;font-weight:500">${j.company}</div><div style="font-size:12px;color:var(--text2)">${j.role}</div></div>${badge(j.status)}</div>`).join('');
+  const tc = el('d-companies');
+  tc.innerHTML = S.companies.length === 0
+    ? empty('◫','No companies added yet','Add target companies to track')
+    : S.companies.filter(c=>c.priority==='High').slice(0,5).map(c => `<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)"><div><div style="font-size:13px;font-weight:500">${c.name}</div><div style="font-size:12px;color:var(--text2)">${c.industry}</div></div>${badge(c.priority)}</div>`).join('');
+  checkSuggestions();
+}
+function el(id) { return document.getElementById(id); }
+function empty(icon, title, sub) {
+  return `<div class="empty"><div class="empty-icon">${icon}</div><div class="empty-text">${title}</div><div class="empty-sub">${sub}</div></div>`;
+}
+function checkSuggestions() {
+  const now = new Date();
+  const stale = S.jobs.find(j => {
+    if (j.status !== 'Applied') return false;
+    return (now - new Date(j.date)) / (1000*60*60*24) > 7;
+  });
+  const sg = el('suggestion');
+  if (stale) {
+    const days = Math.floor((now - new Date(stale.date)) / (1000*60*60*24));
+    el('suggestion-text').textContent = `${stale.company} (${stale.role}): applied ${days} days ago with no update — consider following up!`;
+    sg.style.display = 'flex';
+  } else { sg.style.display = 'none'; }
+}
+
+// ─── APPLICATIONS ────────────────────────────────────────────────────────────
+function renderApps(search) {
+  let jobs = S.jobs.filter(j => appFilter === 'all' || j.status === appFilter);
+  if (search) { const q = search.toLowerCase(); jobs = jobs.filter(j => j.company.toLowerCase().includes(q) || j.role.toLowerCase().includes(q)); }
+  const tbody = el('apps-tbody');
+  tbody.innerHTML = jobs.length === 0
+    ? `<tr><td colspan="8" style="text-align:center;padding:48px;color:var(--text3)">No applications found</td></tr>`
+    : jobs.map((j) => {
+        const i = S.jobs.indexOf(j);
+        return `<tr onclick="openJobModal(${i})">
+          <td><div style="font-weight:500">${j.company}</div></td>
+          <td>${j.role}</td>
+          <td>${badge(j.status)}</td>
+          <td style="font-size:12px;color:var(--text2);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${j.resume||'—'}</td>
+          <td style="font-size:12px;color:var(--text3);white-space:nowrap">${j.date||'—'}</td>
+          <td style="font-size:12px;color:var(--text2)">${j.source||'—'}</td>
+          <td style="font-size:12px;color:var(--text2);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${j.notes||'—'}</td>
+          <td><button class="btn btn-sm" onclick="event.stopPropagation();openJobModal(${i})">Edit</button></td>
+        </tr>`;
+      }).join('');
+  el('app-count-label').textContent = `Showing ${jobs.length} application${jobs.length!==1?'s':''}`;
+  renderKanban(search);
+}
+function renderKanban(search) {
+  const statuses = ['Applied','Interviewing','Rejected','Offer'];
+  const colors = { Applied:'var(--blue)', Interviewing:'var(--amber)', Rejected:'var(--red)', Offer:'var(--green)' };
+  el('kanban-board').innerHTML = statuses.map(s => {
+    let jobs = S.jobs.filter(j => j.status === s);
+    if (search) { const q = search.toLowerCase(); jobs = jobs.filter(j => j.company.toLowerCase().includes(q)||j.role.toLowerCase().includes(q)); }
+    return `<div class="kanban-col">
+      <div class="kanban-col-header">
+        <span class="kanban-col-title" style="color:${colors[s]}">${s}</span>
+        <span class="kanban-count">${jobs.length}</span>
+      </div>
+      ${jobs.length===0?`<div style="text-align:center;padding:20px 10px;font-size:12px;color:var(--text3)">Empty</div>`:jobs.map(j=>`<div class="kanban-card" onclick="openJobModal(${S.jobs.indexOf(j)})"><div class="kanban-company">${j.company}</div><div class="kanban-role">${j.role}</div><div class="kanban-meta"><span class="kanban-date">${j.date||''}</span><span style="font-size:11px;color:var(--text3)">${j.source||''}</span></div></div>`).join('')}
+    </div>`;
+  }).join('');
+}
+function filterApps(f, el_) {
+  appFilter = f;
+  document.querySelectorAll('#page-applications .filter-chip').forEach(c => c.classList.remove('active'));
+  el_.classList.add('active');
+  renderApps();
+}
+function setView(v, el_) {
+  currentView = v;
+  document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active')); el_.classList.add('active');
+  el('view-table').style.display = v==='table'?'block':'none';
+  el('view-kanban').style.display = v==='kanban'?'block':'none';
+}
+
+// ─── JOB MODAL ───────────────────────────────────────────────────────────────
+function openJobModal(idx) {
+  editIdx.job = (idx != null) ? idx : -1;
+  el('job-modal-title').textContent = editIdx.job >= 0 ? 'Edit Application' : 'Add Job Application';
+  el('j-delete-btn').style.display = editIdx.job >= 0 ? 'inline-flex' : 'none';
+  const fields = ['j-company','j-role','j-link','j-notes','j-source'];
+  fields.forEach(id => el(id).value = '');
+  el('j-date').value = new Date().toISOString().split('T')[0];
+  el('j-status').value = 'Applied';
+  const rs = el('j-resume');
+  rs.innerHTML = '<option value="">— Select resume —</option>';
+  S.resumes.forEach(r => { const o = document.createElement('option'); o.value = r.name; o.textContent = r.name; rs.appendChild(o); });
+  if (S.resumes.length === 1) rs.value = S.resumes[0].name;
+  if (editIdx.job >= 0) {
+    const j = S.jobs[editIdx.job];
+    el('j-company').value = j.company; el('j-role').value = j.role;
+    el('j-link').value = j.link||''; el('j-notes').value = j.notes||'';
+    el('j-source').value = j.source||''; el('j-date').value = j.date||'';
+    el('j-status').value = j.status; rs.value = j.resume||'';
+  }
+  el('modal-job').classList.add('open');
+  setTimeout(()=>el('j-company').focus(),100);
+}
+function saveJob() {
+  const company = el('j-company').value.trim(), role = el('j-role').value.trim();
+  if (!company || !role) { toast('Company and Role are required'); return; }
+  const job = { company, role, link:el('j-link').value.trim(), resume:el('j-resume').value, status:el('j-status').value, date:el('j-date').value, source:el('j-source').value.trim(), notes:el('j-notes').value.trim() };
+  if (editIdx.job >= 0) S.jobs[editIdx.job] = job; else S.jobs.unshift(job);
+  save(); closeModal('modal-job');
+  toast(editIdx.job >= 0 ? 'Application updated' : 'Application added');
+  renderApps(); renderDashboard(); updateMini();
+}
+function deleteJob() {
+  if (!confirm('Delete this application?')) return;
+  S.jobs.splice(editIdx.job, 1); save(); closeModal('modal-job');
+  toast('Application deleted'); renderApps(); renderDashboard(); updateMini();
+}
+
+// ─── RESUMES ─────────────────────────────────────────────────────────────────
+function renderResumes() {
+  const grid = el('resume-grid');
+  el('resume-count').textContent = `(${S.resumes.length})`;
+  grid.innerHTML = S.resumes.length === 0
+    ? `<div style="grid-column:1/-1">${empty('▣','No resumes yet','Upload a file or click "+ New Resume"')}</div>`
+    : S.resumes.map((r,i) => `
+      <div class="resume-card">
+        <div class="resume-file-icon"><div style="font-size:16px">📄</div></div>
+        <div class="resume-name">${r.name}</div>
+        <div class="resume-type">${r.type} · ${r.version||'v1'}</div>
+        <div>${(r.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+        ${r.notes?`<div style="font-size:11px;color:var(--text3);margin-top:8px;line-height:1.4">${r.notes}</div>`:''}
+        <div class="resume-date">${r.date||''}</div>
+        <div style="margin-top:10px;display:flex;gap:6px">
+          <button class="btn btn-sm" onclick="editResume(${i})">Edit</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteResume(${i})">Delete</button>
+        </div>
+      </div>`).join('');
+}
+function openResumeModal(r, i) {
+  el('r-name').value = r ? r.name : '';
+  el('r-type').value = r ? r.type : 'Data Analyst';
+  el('r-version').value = r ? (r.version||'') : '';
+  el('r-tags').value = r ? (r.tags||[]).join(', ') : '';
+  el('r-notes').value = r ? (r.notes||'') : '';
+  el('modal-resume').dataset.editIdx = i != null ? i : -1;
+  el('modal-resume').classList.add('open');
+  setTimeout(()=>el('r-name').focus(),100);
+}
+function editResume(i) { openResumeModal(S.resumes[i], i); }
+function saveResume() {
+  const n = el('r-name').value.trim();
+  if (!n) { toast('Name is required'); return; }
+  const r = { name:n, type:el('r-type').value, version:el('r-version').value.trim(), tags:el('r-tags').value.split(',').map(t=>t.trim()).filter(Boolean), notes:el('r-notes').value.trim(), date:new Date().toISOString().split('T')[0] };
+  const idx = parseInt(el('modal-resume').dataset.editIdx);
+  if (idx >= 0) S.resumes[idx] = r; else S.resumes.push(r);
+  save(); closeModal('modal-resume'); toast(idx>=0?'Resume updated':'Resume added'); renderResumes();
+}
+function deleteResume(i) {
+  if (!confirm('Delete this resume?')) return;
+  S.resumes.splice(i,1); save(); toast('Resume deleted'); renderResumes();
+}
+function handleFileSelect(input) {
+  if (input.files && input.files[0]) {
+    const f = input.files[0];
+    openResumeModal({ name: f.name.replace(/\.[^.]+$/,''), type:'Data Analyst', version:'v1', tags:[], notes:'' }, -1);
+    input.value = '';
+  }
+}
+function handleDrop(e) {
+  e.preventDefault();
+  el('drop-zone').classList.remove('drag-over');
+  const f = e.dataTransfer.files[0];
+  if (f) openResumeModal({ name:f.name.replace(/\.[^.]+$/,''), type:'Data Analyst', version:'v1', tags:[], notes:'' }, -1);
+}
+
+// ─── COMPANIES ───────────────────────────────────────────────────────────────
+function renderCompanies(search) {
+  let companies = S.companies.filter(c => companyFilter === 'all' || c.priority === companyFilter);
+  if (search) { const q = search.toLowerCase(); companies = companies.filter(c => c.name.toLowerCase().includes(q)||c.industry.toLowerCase().includes(q)); }
+  const tbody = el('companies-tbody');
+  tbody.innerHTML = companies.length === 0
+    ? `<tr><td colspan="7" style="text-align:center;padding:48px;color:var(--text3)">No companies found</td></tr>`
+    : companies.map((c) => {
+        const i = S.companies.indexOf(c);
+        return `<tr onclick="openCompanyModal(${i})">
+          <td><div style="font-weight:500">${c.name}</div></td>
+          <td style="font-size:12px;color:var(--text2)">${c.industry||'—'}</td>
+          <td>${badge(c.priority)}</td>
+          <td>${badge(c.status)}</td>
+          <td>${c.link?`<a class="table-link" href="${c.link}" target="_blank" onclick="event.stopPropagation()">Visit →</a>`:'—'}</td>
+          <td style="font-size:12px;color:var(--text2);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.notes||'—'}</td>
+          <td><button class="btn btn-sm" onclick="event.stopPropagation();openCompanyModal(${i})">Edit</button></td>
+        </tr>`;
+      }).join('');
+}
+function filterCompanies(f, el_) {
+  companyFilter = f;
+  document.querySelectorAll('#page-companies .filter-chip').forEach(c => c.classList.remove('active'));
+  el_.classList.add('active'); renderCompanies();
+}
+function openCompanyModal(idx) {
+  editIdx.company = (idx != null) ? idx : -1;
+  el('c-delete-btn').style.display = editIdx.company >= 0 ? 'inline-flex' : 'none';
+  ['c-name','c-industry','c-link','c-notes'].forEach(id => el(id).value = '');
+  el('c-priority').value = 'High'; el('c-status').value = 'Tracking';
+  if (editIdx.company >= 0) {
+    const c = S.companies[editIdx.company];
+    el('c-name').value=c.name; el('c-industry').value=c.industry||'';
+    el('c-link').value=c.link||''; el('c-notes').value=c.notes||'';
+    el('c-priority').value=c.priority; el('c-status').value=c.status;
+  }
+  el('modal-company').classList.add('open');
+  setTimeout(()=>el('c-name').focus(),100);
+}
+function saveCompany() {
+  const n = el('c-name').value.trim();
+  if (!n) { toast('Name is required'); return; }
+  const c = { name:n, industry:el('c-industry').value.trim(), link:el('c-link').value.trim(), priority:el('c-priority').value, status:el('c-status').value, notes:el('c-notes').value.trim() };
+  if (editIdx.company >= 0) S.companies[editIdx.company] = c; else S.companies.push(c);
+  save(); closeModal('modal-company'); toast(editIdx.company>=0?'Company updated':'Company added'); renderCompanies(); renderDashboard();
+}
+function deleteCompany() {
+  if (!confirm('Delete this company?')) return;
+  S.companies.splice(editIdx.company,1); save(); closeModal('modal-company');
+  toast('Company deleted'); renderCompanies(); renderDashboard();
+}
+
+// ─── OUTREACH ────────────────────────────────────────────────────────────────
+function renderOutreach(search) {
+  let out = S.outreach.filter(o => outreachFilter === 'all' || o.status === outreachFilter);
+  if (search) { const q = search.toLowerCase(); out = out.filter(o => o.name.toLowerCase().includes(q)||o.company.toLowerCase().includes(q)); }
+  const responded = S.outreach.filter(o => o.status !== 'No Response').length;
+  const positive = S.outreach.filter(o => o.status === 'Positive').length;
+  el('o-total').textContent = S.outreach.length;
+  el('o-response').textContent = S.outreach.length ? Math.round(responded/S.outreach.length*100)+'%' : '0%';
+  el('o-positive').textContent = S.outreach.length ? Math.round(positive/S.outreach.length*100)+'%' : '0%';
+  const tbody = el('outreach-tbody');
+  tbody.innerHTML = out.length === 0
+    ? `<tr><td colspan="7" style="text-align:center;padding:48px;color:var(--text3)">No outreach found</td></tr>`
+    : out.map((o) => {
+        const i = S.outreach.indexOf(o);
+        return `<tr onclick="openOutreachModal(${i})">
+          <td><div style="font-weight:500">${o.name}</div>${o.link?`<a class="table-link" href="${o.link}" target="_blank" onclick="event.stopPropagation()">LinkedIn →</a>`:''}</td>
+          <td style="font-size:13px">${o.company}</td>
+          <td style="font-size:12px;color:var(--text2)">${o.role||'—'}</td>
+          <td style="font-size:12px;color:var(--text3);white-space:nowrap">${o.date||'—'}</td>
+          <td>${badge(o.status)}</td>
+          <td style="font-size:12px;color:var(--text2);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o.notes||'—'}</td>
+          <td><button class="btn btn-sm" onclick="event.stopPropagation();openOutreachModal(${i})">Edit</button></td>
+        </tr>`;
+      }).join('');
+}
+function filterOutreach(f, el_) {
+  outreachFilter = f;
+  document.querySelectorAll('#page-outreach .filter-chip').forEach(c => c.classList.remove('active'));
+  el_.classList.add('active'); renderOutreach();
+}
+function openOutreachModal(idx) {
+  editIdx.outreach = (idx != null) ? idx : -1;
+  el('o-delete-btn').style.display = editIdx.outreach >= 0 ? 'inline-flex' : 'none';
+  ['o-name','o-company','o-role','o-link','o-notes'].forEach(id => el(id).value = '');
+  el('o-date').value = new Date().toISOString().split('T')[0];
+  el('o-status').value = 'No Response';
+  if (editIdx.outreach >= 0) {
+    const o = S.outreach[editIdx.outreach];
+    el('o-name').value=o.name; el('o-company').value=o.company||'';
+    el('o-role').value=o.role||''; el('o-link').value=o.link||'';
+    el('o-date').value=o.date||''; el('o-status').value=o.status; el('o-notes').value=o.notes||'';
+  }
+  el('modal-outreach').classList.add('open');
+  setTimeout(()=>el('o-name').focus(),100);
+}
+function saveOutreach() {
+  const n = el('o-name').value.trim();
+  if (!n) { toast('Name is required'); return; }
+  const o = { name:n, company:el('o-company').value.trim(), role:el('o-role').value.trim(), link:el('o-link').value.trim(), date:el('o-date').value, status:el('o-status').value, notes:el('o-notes').value.trim() };
+  if (editIdx.outreach >= 0) S.outreach[editIdx.outreach] = o; else S.outreach.push(o);
+  save(); closeModal('modal-outreach'); toast(editIdx.outreach>=0?'Outreach updated':'Outreach added'); renderOutreach(); renderDashboard(); updateMini();
+}
+function deleteOutreach() {
+  if (!confirm('Delete this outreach record?')) return;
+  S.outreach.splice(editIdx.outreach,1); save(); closeModal('modal-outreach');
+  toast('Outreach deleted'); renderOutreach(); renderDashboard();
+}
+
+// ─── ANALYTICS ───────────────────────────────────────────────────────────────
+function renderAnalytics() {
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const now = new Date();
+  const counts = days.map((_,i) => {
+    const d = new Date(now); d.setDate(now.getDate() - ((now.getDay()+6)%7) + i);
+    return S.jobs.filter(j => j.date === d.toISOString().split('T')[0]).length;
+  });
+  const maxC = Math.max(...counts, 1);
+  el('chart-weekly').innerHTML = counts.map((c,i) => `<div class="bar-col"><div class="bar-col-val">${c}</div><div class="bar-col-inner"><div class="bar-block" style="height:${Math.round(c/maxC*90)}px"></div></div><div class="bar-col-label">${days[i]}</div></div>`).join('');
+
+  const oData = [['Positive',S.outreach.filter(o=>o.status==='Positive').length,'var(--green)'],['No Response',S.outreach.filter(o=>o.status==='No Response').length,'var(--text3)'],['Negative',S.outreach.filter(o=>o.status==='Negative').length,'var(--red)']];
+  const maxO = Math.max(...oData.map(d=>d[1]),1);
+  el('chart-outreach').innerHTML = oData.map(([l,c,col]) => `<div class="bar-col"><div class="bar-col-val">${c}</div><div class="bar-col-inner"><div class="bar-block" style="height:${Math.round(c/maxO*90)}px;background:${col}"></div></div><div class="bar-col-label" style="white-space:normal;text-align:center">${l}</div></div>`).join('');
+
+  const statuses = [['Applied','var(--blue)'],['Interviewing','var(--amber)'],['Rejected','var(--red)'],['Offer','var(--green)']];
+  const total = S.jobs.length || 1;
+  el('chart-status').innerHTML = statuses.map(([s,col]) => {
+    const n = S.jobs.filter(j=>j.status===s).length;
+    const pct = Math.round(n/total*100);
+    return `<div class="dist-row"><div class="dist-label">${s}</div><div class="dist-bar-wrap"><div class="dist-bar" style="width:${pct}%;background:${col}"></div></div><div class="dist-count">${n} (${pct}%)</div></div>`;
+  }).join('');
+
+  const resumeMap = {};
+  S.jobs.filter(j=>j.resume&&j.status==='Interviewing').forEach(j=>{resumeMap[j.resume]=(resumeMap[j.resume]||0)+1;});
+  const rEntries = Object.entries(resumeMap);
+  el('chart-resumes').innerHTML = rEntries.length === 0
+    ? `<div style="text-align:center;padding:24px;color:var(--text3);font-size:13px">No interview data yet</div>`
+    : rEntries.map(([name,n]) => `<div class="dist-row"><div class="dist-label" title="${name}">${name}</div><div class="dist-bar-wrap"><div class="dist-bar" style="width:${Math.min(100,n*40)}%;background:var(--purple)"></div></div><div class="dist-count">${n}</div></div>`).join('');
+}
+
+// ─── SEARCH ──────────────────────────────────────────────────────────────────
+function handleSearch(q) {
+  const active = document.querySelector('.page.active');
+  if (!active) return;
+  const page = active.id.replace('page-','');
+  if (page==='applications') renderApps(q);
+  else if (page==='companies') renderCompanies(q);
+  else if (page==='outreach') renderOutreach(q);
+}
+
+// ─── EXPORT ──────────────────────────────────────────────────────────────────
+function exportCSV() {
+  const rows = [['Company','Role','Status','Resume','Date','Source','Notes'],...S.jobs.map(j=>[j.company,j.role,j.status,j.resume||'',j.date||'',j.source||'',j.notes||''])];
+  const csv = rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'job_applications_' + new Date().toISOString().split('T')[0] + '.csv';
+  a.click();
+  toast('CSV exported!');
+}
+
+// ─── KEYBOARD SHORTCUTS ──────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(m=>m.classList.remove('open'));
+  if ((e.metaKey||e.ctrlKey) && e.key==='k') { e.preventDefault(); el('global-search').focus(); }
+  if ((e.metaKey||e.ctrlKey) && e.key==='j') { e.preventDefault(); openJobModal(); }
+});
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+load();
+renderDashboard();
+updateMini();
+</script>
+</body>
+</html>
